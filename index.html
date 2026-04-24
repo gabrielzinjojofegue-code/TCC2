@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Chatbot Construtora</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+#header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#header .icon {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="chat">
+
+  <div id="header" >
+    <img src="Construd4.jpeg" class="icon" >
+  Loja Constru'D
+  </div>
+
+  <div id="messages"></div>
+
+  <div id="inputArea">
+    <input id="input" placeholder="Para começar, digite: oi">
+    <button onclick="enviar()">Enviar</button>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
