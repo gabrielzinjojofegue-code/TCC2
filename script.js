@@ -1,3 +1,9 @@
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
 // estado da conversa
 let etapa = "inicio"
 
@@ -127,27 +133,239 @@ function responder(msg){
   return "Não entendi 🤔 Pode reformular?"
 }
 
-// ADICIONAR MENSAGEM
-function adicionarMensagem(texto,classe){
-  let div = document.createElement("div")
-  div.className = classe
-  div.innerText = texto
-  document.getElementById("messages").appendChild(div)
-  document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight
+function adicionarMensagem(texto, classe) {
+
+  let div = document.createElement("div");
+  div.className = classe;
+
+  const agora = new Date();
+  const hora =
+    agora.getHours().toString().padStart(2, "0")
+    + ":" +
+    agora.getMinutes().toString().padStart(2, "0");
+
+  if (classe === "bot") {
+  div.innerHTML = `
+    <img class="avatar-bot" src="./Construd4.jpeg" alt="Bot">
+    <div class="conteudo-msg">
+      <div class="texto-msg">${texto.replace(/\n/g, "<br>")}</div>
+      <span class="hora-msg">${hora}</span>
+    </div>
+  `;
+} else {
+  div.innerHTML = `
+    <div class="texto-msg">${texto.replace(/\n/g, "<br>")}</div>
+    <span class="hora-msg">${hora}</span>
+  `;
+}
+
+
+  document.getElementById("messages")
+    .appendChild(div);
+
+  document.getElementById("messages")
+    .scrollTop =
+    document.getElementById("messages")
+    .scrollHeight;
+}
+
+function mostrarDigitando() {
+  let div = document.createElement("div");
+  div.className = "bot digitando";
+  div.id = "digitando";
+  div.innerHTML = "Constru'D está digitando<span>.</span><span>.</span><span>.</span>";
+
+  document.getElementById("messages").appendChild(div);
+  document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
+}
+
+function removerDigitando() {
+  let digitando = document.getElementById("digitando");
+  if (digitando) {
+    digitando.remove();
+  }
 }
 
 // ENVIAR
-function enviar(){
-  let input = document.getElementById("input")
-  let msg = input.value.trim()
-  if(msg === "") return
-  adicionarMensagem(msg,"user")
-  let resposta = responder(msg)
-  setTimeout(()=>{ adicionarMensagem(resposta,"bot") },400)
-  input.value=""
+function enviar() {
+  let input = document.getElementById("input");
+  let msg = input.value.trim();
+
+  if (msg === "") return;
+
+  adicionarMensagem(msg, "user");
+
+  let resposta = responder(msg);
+
+  mostrarDigitando();
+
+  setTimeout(() => {
+    removerDigitando();
+    adicionarMensagem(resposta, "bot");
+  }, 900);
+
+  input.value = "";
 }
 
 // ENTER
-document.getElementById("input").addEventListener("keypress", function(e){
-  if(e.key === "Enter") enviar()
-})
+document.getElementById("input").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
+    enviar();
+  }
+});
+
+function abrirChatbot() {
+  document.getElementById("overlayChat")
+    .classList.add("ativo");
+
+  const messages = document.getElementById("messages");
+
+  // evita repetir mensagem toda vez
+  if (messages.children.length === 0) {
+    setTimeout(() => {
+      adicionarMensagem(
+        "Olá 👋\nBem-vindo à Loja Constru'D 🏗️\n\nDigite 'oi' para iniciar o atendimento.",
+        "bot"
+      );
+    }, 300);
+  }
+}
+
+function fecharChatbot() {
+  document.getElementById("overlayChat").classList.remove("ativo");
+}
+
+document.getElementById("overlayChat").onclick = function(e) {
+  if (e.target.id === "overlayChat") {
+    fecharChatbot();
+  }
+};
+
+function abrirCategoria(categoria) {
+
+  const dados = {
+    cimento: {
+      titulo: "Cimento e Argamassa",
+      produtos: ["Cimento", "Argamassa", "Reboco", "Massa Corrida"]
+    },
+
+    ferramentas: {
+      titulo: "Ferramentas",
+      produtos: ["Martelo", "Furadeira", "Parafusadeira", "Serra"]
+    },
+
+    tintas: {
+  titulo: "Tintas e Vernizes",
+
+  produtos: [
+    {
+      nome: "Tinta Coral",
+      preco: "R$ 189,90",
+      imagem: "img/tinta-coral.jpg"
+    }
+  ]
+},
+
+    hidraulica: {
+      titulo: "Hidráulica",
+      produtos: ["Tubo PVC", "Registro", "Torneira", "Conexão"]
+    },
+
+    eletrica: {
+      titulo: "Elétrica",
+      produtos: ["Tomada", "Disjuntor", "Fio", "Interruptor"]
+    },
+
+    madeiras: {
+      titulo: "Madeiras",
+      produtos: ["Tábua", "Compensado", "Viga", "Madeira Tratada"]
+    },
+
+    pisos: {
+      titulo: "Pisos e Revestimentos",
+      produtos: ["Cerâmica", "Porcelanato", "Revestimento", "Piso Vinílico"]
+    },
+
+    ferragens: {
+      titulo: "Ferragens",
+      produtos: ["Parafuso", "Prego", "Dobradiça", "Fechadura"]
+    }
+  };
+
+  const pagina = document.getElementById("paginaCategoria");
+  const titulo = document.getElementById("tituloPaginaCategoria");
+  const produtos = document.getElementById("produtosPagina");
+
+  titulo.innerText = dados[categoria].titulo;
+
+ document.getElementById("pesquisaProduto").value = "";
+
+  dados[categoria].produtos.forEach(produto => {
+
+  produtos.innerHTML += `
+    <div class="produto-card">
+
+      <img src="${produto.imagem}" alt="${produto.nome}">
+
+      <div class="produto-info">
+
+        <h3>${produto.nome}</h3>
+
+        <p>Produto da categoria ${dados[categoria].titulo}</p>
+
+        <span class="preco-produto">
+          ${produto.preco}
+        </span>
+
+        <button class="btn-produto">
+          Consultar
+        </button>
+
+      </div>
+    </div>
+  `;
+});
+
+  document.getElementById("sobre").style.display = "none";
+
+  pagina.classList.add("ativo");
+
+  pagina.scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function voltarCategorias() {
+  document.getElementById("paginaCategoria")
+    .classList.remove("ativo");
+
+  document.getElementById("sobre")
+    .style.display = "block";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function pesquisarProduto() {
+  const termo = document
+    .getElementById("pesquisaProduto")
+    .value
+    .toLowerCase();
+
+  const cards = document.querySelectorAll(".produto-card");
+
+  cards.forEach(card => {
+    const nome = card
+      .querySelector("h3")
+      .innerText
+      .toLowerCase();
+
+    if (nome.includes(termo)) {
+      card.style.display = "block";
+    } else {
+      card.style.display = "none";
+    }
+  });
+}
